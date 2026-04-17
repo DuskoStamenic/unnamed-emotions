@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>A Visual Language for Unnamed Emotions</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header>
+  <div class="header-label">A Visual Language</div>
+  <h1>Emotions that have<br><em>no names</em></h1>
+  <p>Each feeling is rendered through a symbolic grammar of shape, color, and motion — form as the first language before words arrive.</p>
+  <div class="key">
+    <div class="key-item">
+      <svg width="16" height="16" viewBox="0 0 16 16">
+        <circle cx="8" cy="8" r="6" fill="none" stroke="rgba(232,228,218,0.4)" stroke-width="1"/>
+      </svg>
+      Circular = self-contained / cyclical
+    </div>
+    <div class="key-item">
+      <svg width="16" height="16" viewBox="0 0 16 16">
+        <polygon points="8,1 15,15 1,15" fill="none" stroke="rgba(232,228,218,0.4)" stroke-width="1"/>
+      </svg>
+      Angular = tension / direction
+    </div>
+    <div class="key-item">
+      <svg width="16" height="16" viewBox="0 0 16 16">
+        <path d="M2,8 Q8,1 14,8 Q8,15 2,8Z" fill="none" stroke="rgba(232,228,218,0.4)" stroke-width="1"/>
+      </svg>
+      Organic = fluid / uncertain
+    </div>
+    <div class="key-item">
+      <svg width="16" height="16" viewBox="0 0 16 16">
+        <line x1="2" y1="2" x2="14" y2="14" stroke="rgba(232,228,218,0.4)" stroke-width="1.5"/>
+        <line x1="14" y1="2" x2="2" y2="14" stroke="rgba(232,228,218,0.4)" stroke-width="1.5" stroke-dasharray="3,2"/>
+      </svg>
+      Dashed = partial / unresolved
+    </div>
+  </div>
+</header>
+
+<div class="container">
+  <div class="grid-section">
+    <div class="grid" id="grid"></div>
+  </div>
+  <div class="detail-section" id="detail-section">
+    <p class="detail-empty">Select an emotion to read its visual grammar.</p>
+  </div>
+</div>
+
+<footer>
+  <span>15 unnamed emotional states — rendered in symbolic form</span>
+  <span>Shape · Color · Motion · Texture</span>
+</footer>
+
+<!-- emotions.js must load before main.js so the `emotions` array exists -->
+<script src="emotions.js"></script>
+<script src="main.js"></script>
+
+</body>
+</html>
