@@ -1,94 +1,67 @@
 # A Visual Language for Unnamed Emotions
 
-A visual archive of feelings that exist before language reaches them. Each emotion is rendered through a symbolic grammar of **shape**, **color**, and **motion** — form as the first language.
+Some feelings arrive before we have words for them.
 
-![15 unnamed emotional states](https://img.shields.io/badge/emotions-15-c4a96e?style=flat-square&labelColor=0e0d0b)
-![no dependencies](https://img.shields.io/badge/dependencies-none-c4a96e?style=flat-square&labelColor=0e0d0b)
+The quiet ache of a used bookshop. The strangeness of an empty school hallway at night. The sudden realization that every stranger on the street carries a life as dense and vivid as your own. We all know these moments, yet most languages have no single word for them. They pass through us, unnamed, and are gone.
 
-## The emotions
+This project asks a simple question: **if a feeling has no word, can it still have a form?**
 
-| Name | Definition |
-|------|------------|
-| Vellichor | Strange wistfulness of used bookshops |
-| Onism | Awareness you'll only live one life |
-| Sonder | Everyone has a life as vivid as yours |
-| Monachopsis | Feeling subtly out of place |
+## The idea
+
+Before writing, there were marks. Before vocabulary, there was gesture, rhythm and color. We understand a jagged line as tension and a circle as something whole long before anyone explains it to us. Form is, in a sense, the first language.
+
+*A Visual Language for Unnamed Emotions* is an attempt to give fifteen elusive feelings a visual body. Each one is drawn as a small symbol. It does not illustrate the feeling. It translates it into shape, color and movement. The symbols are not meant to be decoded like icons. They are meant to be recognized, the way you recognize a feeling in yourself before you can say what it is.
+
+## A grammar of feeling
+
+The symbols share a common vocabulary, so that together they read less like fifteen drawings and more like the beginnings of an alphabet.
+
+- **Shape** carries the structure of a feeling. Circles hold what is self-contained or cyclical. Angles carry tension and direction. Organic curves hold what is fluid and uncertain.
+- **Color** carries its temperature. Cool blues and teals for distance and clarity, warm ambers and corals for release and overwhelm, hollow violets for absence.
+- **Motion** describes how the feeling moves through you: whether it drifts, pulses, tightens or quietly comes apart.
+- **Texture** is the feeling's surface: worn, taut, layered, translucent.
+
+A few rules run through all of them. A dashed line means something partial or unresolved. Repetition means scale, or a thought that keeps returning. A form that is slightly offset or out of alignment means not quite belonging.
+
+## Reading a symbol
+
+Take **Kenopsia**, the eerie emptiness of a place that is usually full. Its symbol is a neat grid of filled squares with one missing, marked only by a faint dashed outline. Your eye goes straight to the gap. The absence weighs as much as everything around it, and that is exactly where the feeling lives.
+
+Or **Monachopsis**, the subtle sense of being out of place. Four identical squares stand in a row, and one of them is turned a few degrees. Nothing about it is wrong. It just does not fit, and the context makes it feel foreign.
+
+Every symbol in the archive is built this way: one idea, reduced to the smallest gesture that still carries it.
+
+## The fifteen
+
+| Feeling | What it is |
+|---|---|
+| Vellichor | The strange wistfulness of used bookshops |
+| Onism | The awareness that you will only ever live one life |
+| Sonder | The realization that everyone has a life as vivid as yours |
+| Monachopsis | The subtle, persistent feeling of being out of place |
 | Énouement | Wishing you could send news back to your past self |
-| Liberosis | Desire to care less about things |
-| Kenopsia | Eerie emptiness of a place that's usually full |
-| Lachesism | Craving disaster to feel something real |
-| Occhiolism | Awareness of how small your perspective is |
-| Anemoia | Nostalgia for a time you've never known |
-| Jouska | Compulsive rehearsal of a conversation |
-| Rückkehrunruhe | Feeling that home has changed while you were gone |
-| Altschmerz | Weariness with the same old problems you've always had |
-| Chrysalism | Tranquility of being indoors during a storm |
-| Adronitis | Frustration at how long it takes to know someone |
+| Liberosis | The desire to care less about things |
+| Kenopsia | The eerie emptiness of a place that is usually full |
+| Lachesism | Craving disaster just to feel something real |
+| Occhiolism | The awareness of how small your perspective is |
+| Anemoia | Nostalgia for a time you have never known |
+| Jouska | The compulsive rehearsal of a conversation in your head |
+| Rückkehrunruhe | The feeling that home has changed while you were gone |
+| Altschmerz | Weariness with the same old problems you have always had |
+| Chrysalism | The tranquility of being indoors during a storm |
+| Adronitis | Frustration at how long it takes to really know someone |
 
-## Visual grammar
+## Where the words come from
 
-Each emotion is constructed from three elements:
+The names of these feelings were coined by John Koenig in *The Dictionary of Obscure Sorrows*, a project that invents words for emotions that have none. This archive takes the next step: having found a name, it looks for a shape.
 
-- **Shape** — the structural logic of the feeling (circular, angular, dissolving, nested…)
-- **Color temperature** — the energy quality (cool urgency, warm release, hollow violet…)
-- **Motion** — how the feeling moves through you
+## An open archive
 
-Dashed lines signal incompleteness. Repetition encodes scale or recursion. Offset and misalignment mean alienation.
+Fifteen is a beginning, not a complete set. The visual grammar is meant to grow, and every new feeling added to it should be able to stand beside the others and be read in the same language.
 
-## Project structure
+## Viewing it
 
-```
-unnamed-emotions/
-├── index.html      — page shell and markup
-├── styles.css      — all layout, typography, and visual styles
-├── emotions.js     — the 15 emotion objects with draw functions
-├── main.js         — renders the grid and detail panel
-└── README.md
-```
-
-## Running locally
-
-No build step, no dependencies. Just open `index.html` in a browser — or serve the folder with any static server:
-
-```bash
-# Python
-python -m http.server 8000
-
-# Node (npx)
-npx serve .
-```
-
-Then visit `http://localhost:8000`.
-
-> **Note:** the page loads two fonts from Google Fonts (Cormorant Garamond and DM Mono). It works offline but will fall back to system serif and monospace fonts without an internet connection.
-
-## Adding a new emotion
-
-Open `emotions.js` and add a new object to the `emotions` array:
-
-```js
-{
-  name: "Your emotion name",
-  hint: "One-line definition",
-  color: "#hexcode",                   // accent color for this emotion
-  colorName: "descriptive name",       // e.g. "muted violet"
-  shape: "What the symbol looks like", // also used as the symbol's screen-reader label
-  shapeReason: "Why this shape encodes this feeling",
-  motion: "How it moves",
-  energy: "Hot/cool, heavy/light…",
-  texture: "Worn/sharp/soft…",
-  tags: ["keyword", "keyword", "keyword"],
-  draw: (svg) => {
-    // Use el() and attr() helpers to append SVG elements to svg.
-    // Draw in a fixed 100 × 80 coordinate space (the SVG's viewBox);
-    // the symbol is scaled to its display size automatically.
-  }
-}
-```
-
-Pick an accent color with at least 3:1 contrast against the page background (`#0e0d0b`) so the symbol stays visible. Where the color is shown as text, the page lightens it automatically to keep it readable.
-
-The grid and detail panel update automatically — no changes needed elsewhere.
+Open `index.html` in a browser and select any symbol to read its visual grammar.
 
 ## License
 
