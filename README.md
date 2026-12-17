@@ -68,24 +68,25 @@ Open `emotions.js` and add a new object to the `emotions` array:
 
 ```js
 {
-  id: 15,                              // next available id
   name: "Your emotion name",
   hint: "One-line definition",
   color: "#hexcode",                   // accent color for this emotion
   colorName: "descriptive name",       // e.g. "muted violet"
-  shape: "What the symbol looks like",
+  shape: "What the symbol looks like", // also used as the symbol's screen-reader label
   shapeReason: "Why this shape encodes this feeling",
   motion: "How it moves",
   energy: "Hot/cool, heavy/light…",
   texture: "Worn/sharp/soft…",
   tags: ["keyword", "keyword", "keyword"],
-  draw: (svg, scale) => {
-    // Use el() and attr() helpers to append SVG elements to svg
-    // All coordinates should be multiplied by `scale`
-    // Base coordinate space: ~100×80 units
+  draw: (svg) => {
+    // Use el() and attr() helpers to append SVG elements to svg.
+    // Draw in a fixed 100 × 80 coordinate space (the SVG's viewBox);
+    // the symbol is scaled to its display size automatically.
   }
 }
 ```
+
+Pick an accent color with at least 3:1 contrast against the page background (`#0e0d0b`) so the symbol stays visible. Where the color is shown as text, the page lightens it automatically to keep it readable.
 
 The grid and detail panel update automatically — no changes needed elsewhere.
 
