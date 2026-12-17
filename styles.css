@@ -7,8 +7,9 @@
   --border: rgba(255,255,255,0.07);
   --border2: rgba(255,255,255,0.14);
   --text: #e8e4da;
-  --muted: rgba(232,228,218,0.45);
-  --faint: rgba(232,228,218,0.18);
+  /* both pass WCAG AA (4.5:1) on --bg: muted ≈ 6.8:1, faint ≈ 4.7:1 */
+  --muted: rgba(232,228,218,0.65);
+  --faint: rgba(232,228,218,0.52);
   --accent: #c4a96e;
   --ff-display: 'Cormorant Garamond', serif;
   --ff-mono: 'DM Mono', monospace;
@@ -40,9 +41,11 @@ body::before {
 /* ——— Header ——— */
 header {
   padding: 5rem 4rem 4rem;
-  max-width: 900px;
   border-bottom: 1px solid var(--border);
 }
+
+/* the content keeps its width; the rule below it runs edge to edge */
+header > * { max-width: calc(900px - 8rem); }
 
 .header-label {
   font-family: var(--ff-mono);
@@ -117,6 +120,17 @@ header p {
 }
 
 .emotion-card {
+  /* reset button styles; flex keeps content top-aligned like a block */
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  width: 100%;
+  border: 0;
+  border-radius: 0;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+
   background: var(--bg);
   padding: 1.75rem 1.5rem 1.5rem;
   cursor: pointer;
@@ -127,6 +141,11 @@ header p {
 
 .emotion-card:hover {
   background: var(--bg2);
+}
+
+.emotion-card:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: -1px;
 }
 
 .emotion-card.active {
@@ -155,6 +174,7 @@ header p {
 }
 
 .card-name {
+  display: block;
   font-size: 1rem;
   font-weight: 400;
   letter-spacing: 0.01em;
@@ -163,8 +183,9 @@ header p {
 }
 
 .card-hint {
+  display: block;
   font-family: var(--ff-mono);
-  font-size: 9.5px;
+  font-size: 10.5px;
   color: var(--muted);
   line-height: 1.5;
   letter-spacing: 0.02em;
@@ -226,13 +247,20 @@ header p {
   padding-bottom: 2rem;
 }
 
+.detail-description p + p { margin-top: 1.85em; }
+
+.detail-label {
+  color: var(--text);
+  font-weight: 400;
+}
+
 .grammar-block {
   margin-bottom: 1.25rem;
 }
 
 .grammar-label {
   font-family: var(--ff-mono);
-  font-size: 9px;
+  font-size: 10px;
   letter-spacing: 0.18em;
   text-transform: uppercase;
   color: var(--faint);
@@ -256,7 +284,7 @@ header p {
 
 .tag {
   font-family: var(--ff-mono);
-  font-size: 9px;
+  font-size: 10px;
   letter-spacing: 0.08em;
   padding: 4px 10px;
   border: 1px solid var(--border2);
@@ -268,7 +296,7 @@ footer {
   padding: 2rem 4rem;
   border-top: 1px solid var(--border);
   font-family: var(--ff-mono);
-  font-size: 9.5px;
+  font-size: 10.5px;
   letter-spacing: 0.1em;
   color: var(--faint);
   display: flex;
@@ -295,4 +323,10 @@ footer {
 
 .detail-inner {
   animation: fadeUp 0.25s ease both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .emotion-card,
+  .detail-inner { animation: none; }
 }
