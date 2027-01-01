@@ -11,18 +11,26 @@
   --muted: rgba(232,228,218,0.65);
   --faint: rgba(232,228,218,0.52);
   --accent: #c4a96e;
+  --gutter: 4rem;
+  --panel: 400px;
   --ff-display: 'Cormorant Garamond', serif;
   --ff-mono: 'DM Mono', monospace;
 }
 
-html { scroll-behavior: smooth; }
+html {
+  color-scheme: dark;
+  scrollbar-color: #4a463c var(--bg);
+}
+
+::selection { background: var(--accent); color: var(--bg); }
 
 body {
   background: var(--bg);
   color: var(--text);
   font-family: var(--ff-display);
-  font-weight: 300;
-  line-height: 1.7;
+  font-size: 1.1875rem;
+  font-weight: 400;
+  line-height: 1.5;
   min-height: 100vh;
   overflow-x: hidden;
 }
@@ -39,84 +47,84 @@ body::before {
 }
 
 /* ——— Header ——— */
+/* same columns as the page below, so the key sits above the panel it explains */
 header {
-  padding: 5rem 4rem 4rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--panel);
+  align-items: end;
+  padding: 4rem 0 3rem;
   border-bottom: 1px solid var(--border);
 }
 
-/* the content keeps its width; the rule below it runs edge to edge */
-header > * { max-width: calc(900px - 8rem); }
+.intro { padding: 0 var(--gutter); }
 
-.header-label {
-  font-family: var(--ff-mono);
-  font-size: 10px;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--accent);
-  margin-bottom: 2rem;
-}
-
-header h1 {
-  font-size: clamp(2.2rem, 5vw, 4rem);
+h1 {
+  font-size: clamp(2.75rem, 5.4vw, 5rem);
   font-weight: 300;
-  line-height: 1.15;
-  letter-spacing: -0.01em;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
   margin-bottom: 1.5rem;
 }
 
-header h1 em {
-  font-style: italic;
+h1 em {
+  display: block;
   color: var(--accent);
 }
 
-header p {
-  font-size: 1.05rem;
+.intro p {
+  max-width: 34em;
+  font-size: 1.3125rem;
   color: var(--muted);
-  max-width: 540px;
-  line-height: 1.8;
-  margin-bottom: 2.5rem;
+  text-wrap: pretty;
 }
 
 /* Key */
 .key {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1.5rem;
-  padding: 1.25rem 0;
-  border-top: 1px solid var(--border);
+  display: grid;
+  gap: 0.75rem;
+  padding: 0 2.5rem;
+  font-family: var(--ff-mono);
+  font-size: 0.75rem;
 }
 
 .key-item {
-  display: flex;
+  display: grid;
+  grid-template-columns: 7.25rem 1fr;
   align-items: center;
-  gap: 10px;
-  font-family: var(--ff-mono);
-  font-size: 10px;
-  letter-spacing: 0.05em;
-  color: var(--muted);
 }
 
-.key-item svg { flex-shrink: 0; }
+.key dt {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.key dd,
+.key svg { color: var(--muted); }
+
+.key svg { flex-shrink: 0; }
 
 /* ——— Main layout ——— */
 .container {
   display: grid;
-  grid-template-columns: 1fr 380px;
-  min-height: calc(100vh - 340px);
+  grid-template-columns: minmax(0, 1fr) var(--panel);
 }
 
 /* ——— Grid ——— */
 .grid-section {
-  padding: 3rem 4rem;
+  padding: 3rem var(--gutter) 4rem;
   border-right: 1px solid var(--border);
 }
 
+.grid-hint { display: none; }
+
+/* cards carry their own right and bottom rules; the outermost are clipped */
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
-  gap: 1px;
-  background: var(--border);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   border: 1px solid var(--border);
+  overflow: hidden;
 }
 
 .emotion-card {
@@ -124,209 +132,225 @@ header p {
   display: flex;
   flex-direction: column;
   justify-content: flex-start;
-  width: 100%;
-  border: 0;
+  border: 0 solid var(--border);
+  border-width: 0 1px 1px 0;
   border-radius: 0;
+  margin: 0 -1px -1px 0;
   font: inherit;
   color: inherit;
   text-align: left;
 
-  background: var(--bg);
-  padding: 1.75rem 1.5rem 1.5rem;
-  cursor: pointer;
-  transition: background 0.2s;
   position: relative;
-  animation: fadeUp 0.4s ease both;
+  background: none;
+  padding: 1.5rem 1.125rem;
+  cursor: pointer;
+  transition: background-color 0.2s;
+  -webkit-tap-highlight-color: transparent;
 }
 
-.emotion-card:hover {
-  background: var(--bg2);
-}
+.emotion-card:hover { background-color: var(--bg2); }
+.emotion-card:active,
+.emotion-card.active { background-color: var(--bg3); }
 
-.emotion-card:focus-visible {
-  outline: 1px solid var(--accent);
-  outline-offset: -1px;
-}
-
-.emotion-card.active {
-  background: var(--bg3);
-}
-
+/* open: a full frame in the feeling's own color */
 .emotion-card.active::after {
   content: '';
   position: absolute;
-  top: 0; left: 0;
-  width: 2px; height: 100%;
-  background: var(--accent);
+  inset: 0;
+  border: 1px solid var(--tone);
+  pointer-events: none;
+}
+
+.emotion-card:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: -5px;
 }
 
 .symbol-area {
-  width: 100%;
-  height: 72px;
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-  margin-bottom: 1rem;
+  display: block;
+  margin-bottom: 1.25rem;
 }
 
-.symbol-area svg {
+.symbol-area svg,
+.detail-symbol svg {
+  display: block;
+  width: 100%;
   overflow: visible;
 }
 
+.symbol-area svg { max-width: 148px; }
+
 .card-name {
-  display: block;
-  font-size: 1rem;
-  font-weight: 400;
-  letter-spacing: 0.01em;
-  margin-bottom: 4px;
-  color: var(--text);
+  font-size: 1.3125rem;
+  line-height: 1.2;
+  margin-bottom: 0.3rem;
 }
 
 .card-hint {
-  display: block;
-  font-family: var(--ff-mono);
-  font-size: 10.5px;
+  font-size: 1.0625rem;
+  line-height: 1.25;
   color: var(--muted);
-  line-height: 1.5;
-  letter-spacing: 0.02em;
+  text-wrap: pretty;
 }
 
 /* ——— Detail panel ——— */
 .detail-section {
-  padding: 3rem 2.5rem;
   position: sticky;
   top: 0;
-  height: 100vh;
+  align-self: start;
+  max-height: 100vh;
   overflow-y: auto;
-  scrollbar-width: none;
+  padding: 3rem 2.5rem;
+  scrollbar-width: thin;
+  scrollbar-color: #4a463c transparent;
 }
 
-.detail-section::-webkit-scrollbar { display: none; }
-
-.detail-empty {
-  color: var(--faint);
-  font-style: italic;
-  font-size: 1rem;
-  margin-top: 2rem;
-  line-height: 1.8;
-}
-
-.detail-symbol {
-  width: 100%;
-  height: 120px;
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-  margin-bottom: 2rem;
-  border-bottom: 1px solid var(--border);
-  padding-bottom: 2rem;
-}
+.detail-symbol { margin-bottom: 1.75rem; }
+.detail-symbol svg { max-width: 250px; }
 
 .detail-name {
-  font-size: 2rem;
+  font-size: 2.5rem;
   font-weight: 300;
+  line-height: 1.1;
   letter-spacing: -0.01em;
-  margin-bottom: 6px;
+  overflow-wrap: break-word;
 }
 
 .detail-name-hint {
-  font-family: var(--ff-mono);
-  font-size: 10px;
-  letter-spacing: 0.1em;
-  color: var(--accent);
-  text-transform: uppercase;
-  margin-bottom: 1.25rem;
+  font-size: 1.25rem;
+  font-style: italic;
+  line-height: 1.3;
+  color: var(--tone);
+  text-wrap: balance;
+  margin: 0.35rem 0 1.5rem;
 }
 
 .detail-description {
-  font-size: 0.95rem;
   color: var(--muted);
-  line-height: 1.85;
-  margin-bottom: 2rem;
-  border-bottom: 1px solid var(--border);
-  padding-bottom: 2rem;
+  max-width: 36em;
 }
 
-.detail-description p + p { margin-top: 1.85em; }
+.detail-description p { text-wrap: pretty; }
+.detail-description p + p { margin-top: 0.75rem; }
 
 .detail-label {
   color: var(--text);
-  font-weight: 400;
+  font-weight: 500;
 }
 
-.grammar-block {
-  margin-bottom: 1.25rem;
+.grammar {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 1.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--border);
+}
+
+.grammar-row {
+  display: grid;
+  grid-template-columns: 9.5rem 1fr;
+  align-items: baseline;
 }
 
 .grammar-label {
   font-family: var(--ff-mono);
-  font-size: 10px;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
+  font-size: 0.75rem;
   color: var(--faint);
-  margin-bottom: 4px;
 }
 
-.grammar-value {
-  font-size: 0.9rem;
-  color: var(--text);
-  line-height: 1.6;
-}
+.grammar-value { line-height: 1.3; }
+.grammar-value.tone { color: var(--tone); }
 
 .tags {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 1.75rem;
-  padding-top: 1.75rem;
-  border-top: 1px solid var(--border);
+  gap: 0.5rem;
+  margin-top: 1.5rem;
+  list-style: none;
 }
 
 .tag {
   font-family: var(--ff-mono);
-  font-size: 10px;
-  letter-spacing: 0.08em;
-  padding: 4px 10px;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  padding: 0.2rem 0.6rem;
   border: 1px solid var(--border2);
   color: var(--muted);
 }
 
 /* ——— Footer ——— */
 footer {
-  padding: 2rem 4rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem 2rem;
+  padding: 2rem var(--gutter);
   border-top: 1px solid var(--border);
   font-family: var(--ff-mono);
-  font-size: 10.5px;
-  letter-spacing: 0.1em;
+  font-size: 0.75rem;
   color: var(--faint);
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 1rem;
 }
+
+.footer-title { color: var(--accent); }
 
 /* ——— Responsive ——— */
-@media (max-width: 860px) {
-  header { padding: 3rem 1.5rem 2.5rem; }
+@media (max-width: 1439px) {
+  :root { --gutter: 2.5rem; --panel: 380px; }
+}
+
+@media (max-width: 1359px) {
+  .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (max-width: 1000px) {
+  :root { --gutter: 1.25rem; }
+
+  header {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+    padding: 3rem 0 2rem;
+  }
+
+  .key { padding: 0 var(--gutter); }
+
   .container { grid-template-columns: 1fr; }
-  .grid-section { padding: 2rem 1.5rem; border-right: none; }
-  .detail-section { position: static; height: auto; padding: 2rem 1.5rem; border-top: 1px solid var(--border); }
-  footer { padding: 1.5rem; }
+  .grid-section { padding: 1.5rem var(--gutter) 3rem; border-right: 0; }
+
+  .grid-hint {
+    display: block;
+    margin-bottom: 1rem;
+    font-style: italic;
+    color: var(--muted);
+  }
+
+  /* the detail becomes a full-width row inside the grid */
+  .detail-section {
+    grid-column: 1 / -1;
+    position: static;
+    max-height: none;
+    padding: 2rem 1.25rem;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: -1px;
+  }
+
+  .detail-symbol svg { max-width: 220px; }
 }
 
-/* ——— Animations ——— */
-@keyframes fadeUp {
-  from { opacity: 0; transform: translateY(12px); }
-  to { opacity: 1; transform: translateY(0); }
+@media (max-width: 600px) {
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .emotion-card { padding: 1.25rem 1rem; }
+  .card-name { font-size: 1.25rem; }
 }
 
-.detail-inner {
-  animation: fadeUp 0.25s ease both;
+@media (max-width: 360px) {
+  .emotion-card { padding-inline: 0.625rem; }
+  .card-name { font-size: 1.125rem; }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  .emotion-card,
-  .detail-inner { animation: none; }
+/* ——— Animations ———
+   The symbols' own movement lives in motion.js. */
+@keyframes appear {
+  from { opacity: 0; }
 }
+
+.detail-inner { animation: appear 0.25s ease-out; }
