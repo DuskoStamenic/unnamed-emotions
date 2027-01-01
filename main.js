@@ -11,20 +11,28 @@ function h(tag, className, text) {
 // ─────────────────────────────────────────────
 // SVG factory
 // Draw functions use a fixed 100 × 80 coordinate space;
-// width/height only set how large it appears.
+// the stylesheet sets how large it appears.
 // ─────────────────────────────────────────────
 const VIEW_W = 100, VIEW_H = 80;
 
-function makeSVG(emotion, width) {
+function makeSVG(emotion) {
   const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
   svg.setAttribute("viewBox", `0 0 ${VIEW_W} ${VIEW_H}`);
-  svg.setAttribute("width", width);
-  svg.setAttribute("height", width * VIEW_H / VIEW_W);
   svg.setAttribute("role", "img");
   svg.setAttribute("aria-label", `${emotion.name}: ${emotion.shape}`);
-  svg.style.overflow = "visible";
   emotion.draw(svg);
   return svg;
+}
+
+// Symbols start at different distances from the left of their drawing
+// space. Shift the view so every symbol's edge lines up with the text
+// under it; scale and proportions stay untouched.
+const INK_EDGE = 0.75; // half a typical stroke
+const inkLeft = new Map();
+
+function alignToText(emotion, svg) {
+  if (!inkLeft.has(emotion)) inkLeft.set(emotion, svg.getBBox().x - INK_EDGE);
+  svg.setAttribute("viewBox", `${inkLeft.get(emotion)} 0 ${VIEW_W} ${VIEW_H}`);
 }
 
 // ─────────────────────────────────────────────
@@ -67,42 +75,105 @@ function readableColor(hex, min = 4.5) {
 // Build the grid
 // ─────────────────────────────────────────────
 const grid = document.getElementById("grid");
+const container = document.getElementById("container");
 const detailSection = document.getElementById("detail-section");
-const stackedLayout = window.matchMedia("(max-width: 860px)");
+const stackedLayout = window.matchMedia("(max-width: 1000px)");
+const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
-emotions.forEach((e, i) => {
+const cards = emotions.map(e => {
   const card = h("button", "emotion-card");
   card.type = "button";
   card.setAttribute("aria-pressed", "false");
   card.setAttribute("aria-controls", "detail-section");
-  card.style.animationDelay = (i * 0.04) + "s";
+  card.style.setProperty("--tone", readableColor(e.color));
 
   const sym = h("span", "symbol-area");
-  sym.appendChild(makeSVG(e, 90));
+  const svg = makeSVG(e);
+  sym.appendChild(svg);
 
   card.append(sym, h("span", "card-name", e.name), h("span", "card-hint", e.hint));
-
-  card.addEventListener("click", () => {
-    grid.querySelectorAll(".emotion-card").forEach(c => {
-      c.classList.remove("active");
-      c.setAttribute("aria-pressed", "false");
-    });
-    card.classList.add("active");
-    card.setAttribute("aria-pressed", "true");
-    showDetail(e);
-  });
+  card.addEventListener("click", () => select(e, card));
 
   grid.appendChild(card);
+  alignToText(e, svg);
+  return card;
 });
+
+// ─────────────────────────────────────────────
+// Selection
+// ─────────────────────────────────────────────
+let activeCard = null;
+
+function setActive(card) {
+  activeCard = card;
+  cards.forEach(c => {
+    c.classList.toggle("active", c === card);
+    c.setAttribute("aria-pressed", String(c === card));
+  });
+}
+
+function select(e, card) {
+  if (!stackedLayout.matches) {
+    setActive(card);
+    showDetail(e);
+    detailSection.scrollTo({ top: 0 });
+    return;
+  }
+
+  // On narrow screens the detail opens inside the grid, under the row that
+  // was tapped. Tapping the open card again closes it.
+  const before = card.getBoundingClientRect().top;
+  const closing = card === activeCard;
+  setActive(closing ? null : card);
+  if (closing) detailSection.replaceChildren();
+  else showDetail(e);
+  placeDetail();
+
+  // Closing a detail further up moves everything below it; hold the tapped
+  // card where the finger left it, then bring its row to the top.
+  window.scrollBy({ top: card.getBoundingClientRect().top - before, behavior: "instant" });
+  if (!closing) card.scrollIntoView({ behavior: reducedMotion.matches ? "auto" : "smooth", block: "start" });
+}
+
+// Wide: the detail is a column beside the grid. Narrow: a full-width row in it.
+function placeDetail() {
+  if (!stackedLayout.matches) {
+    if (detailSection.parentNode !== container) container.appendChild(detailSection);
+    return;
+  }
+  if (!activeCard) {
+    detailSection.remove();
+    return;
+  }
+  const columns = getComputedStyle(grid).gridTemplateColumns.split(" ").length;
+  const rowEnd = (Math.floor(cards.indexOf(activeCard) / columns) + 1) * columns - 1;
+  const lastInRow = cards[Math.min(rowEnd, cards.length - 1)];
+  if (lastInRow.nextElementSibling !== detailSection) lastInRow.after(detailSection);
+}
+
+// Keep the detail in the right place when the window or device turns.
+function syncLayout() {
+  if (!stackedLayout.matches && !activeCard) openFirst();
+  placeDetail();
+}
+
+// The wide layout always has something to read beside the grid.
+function openFirst() {
+  setActive(cards[0]);
+  showDetail(emotions[0]);
+}
 
 // ─────────────────────────────────────────────
 // Detail panel
 // ─────────────────────────────────────────────
 function showDetail(e) {
   const inner = h("div", "detail-inner");
+  inner.style.setProperty("--tone", readableColor(e.color));
 
   const symDiv = h("div", "detail-symbol");
-  symDiv.appendChild(makeSVG(e, 135));
+  const svg = makeSVG(e);
+  alignToText(e, svg);
+  symDiv.appendChild(svg);
 
   const desc = h("div", "detail-description");
   [["Shape logic.", e.shapeReason], ["Motion.", e.motion]].forEach(([label, text]) => {
@@ -111,41 +182,32 @@ function showDetail(e) {
     desc.appendChild(p);
   });
 
-  const colorValue = h("span", null, e.colorName);
-  colorValue.style.color = readableColor(e.color);
-
-  const grammar = h("div");
+  const grammar = h("dl", "grammar");
   [
-    ["Color temperature", colorValue],
-    ["Energy",            e.energy],
-    ["Texture",           e.texture],
-  ].forEach(([label, value]) => {
-    const block = h("div", "grammar-block");
-    const val = h("div", "grammar-value");
-    val.append(value);
-    block.append(h("div", "grammar-label", label), val);
-    grammar.appendChild(block);
+    ["Color temperature", e.colorName, "grammar-value tone"],
+    ["Energy",            e.energy,    "grammar-value"],
+    ["Texture",           e.texture,   "grammar-value"],
+  ].forEach(([label, value, className]) => {
+    const row = h("div", "grammar-row");
+    row.append(h("dt", "grammar-label", label), h("dd", className, value));
+    grammar.appendChild(row);
   });
 
-  const tags = h("div", "tags");
-  e.tags.forEach(t => tags.appendChild(h("span", "tag", t)));
+  const tags = h("ul", "tags");
+  e.tags.forEach(t => tags.appendChild(h("li", "tag", t)));
 
   inner.append(
     symDiv,
     h("h2", "detail-name", e.name),
-    h("div", "detail-name-hint", e.hint),
+    h("p", "detail-name-hint", e.hint),
     desc,
     grammar,
     tags
   );
 
   detailSection.replaceChildren(inner);
-
-  if (stackedLayout.matches) {
-    // On narrow screens the panel sits below the grid: bring it into view.
-    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    detailSection.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
-  } else {
-    detailSection.scrollTo({ top: 0, behavior: "smooth" });
-  }
+  playMotion(e, svg);
 }
+
+syncLayout();
+window.addEventListener("resize", syncLayout);

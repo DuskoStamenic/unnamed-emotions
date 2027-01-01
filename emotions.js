@@ -152,9 +152,9 @@ const emotions = [
       // (the tangent of a quadratic curve at its end runs from the control point to the end).
       const len = Math.hypot(end[0] - ctrl[0], end[1] - ctrl[1]);
       const dx = (end[0] - ctrl[0]) / len, dy = (end[1] - ctrl[1]) / len;
-      const tip  = [end[0] + dx * 5, end[1] + dy * 5];
-      const left = [end[0] - dy * 3.5, end[1] + dx * 3.5];
-      const right = [end[0] + dy * 3.5, end[1] - dx * 3.5];
+      const tip  = [end[0] + dx * 8, end[1] + dy * 8];
+      const left = [end[0] - dy * 3, end[1] + dx * 3];
+      const right = [end[0] + dy * 3, end[1] - dx * 3];
       const arr = el("polygon");
       attr(arr, {
         points: [tip, left, right].map(p => p.map(n => n.toFixed(2)).join(",")).join(" "),
